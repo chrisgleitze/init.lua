@@ -67,7 +67,7 @@ vim.pack.add({
     'https://github.com/nvim-lua/plenary.nvim',
     'https://github.com/MunifTanjim/nui.nvim',
     'https://github.com/rafamadriz/friendly-snippets',
-    { src = 'https://github.com/L3MON4D3/LuaSnip', version = vim.version.range('2.x') },
+    { src = 'https://github.com/L3MON4D3/LuaSnip', version = 'master' },
     'https://github.com/nvim-treesitter/nvim-treesitter',
     { src = 'https://github.com/nvim-treesitter/nvim-treesitter-textobjects', version = 'main' },
     'https://github.com/ibhagwan/fzf-lua',
