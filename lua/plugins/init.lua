@@ -53,12 +53,14 @@ vim.api.nvim_create_autocmd('PackChanged', {
 -- plugin_loader defers these groups until their trigger fires (see each module)
 local loader = require('plugin_loader')
 loader.register('diffview', { 'https://github.com/dlyongemallo/diffview-plus.nvim' })
+loader.register('fzf-lua', { 'https://github.com/ibhagwan/fzf-lua' })
 loader.register('harpoon', { { src = 'https://github.com/ThePrimeagen/harpoon', version = 'harpoon2' } })
 loader.register('markdown', {
     'https://github.com/MeanderingProgrammer/render-markdown.nvim',
     'https://github.com/sammaji/markdown-preview.nvim',
 })
 loader.register('neo-tree', { { src = 'https://github.com/nvim-neo-tree/neo-tree.nvim', version = 'v3.x' } })
+loader.register('zk', { { src = 'https://github.com/zk-org/zk-nvim', name = 'zk' } })
 
 -- everything else: install/clone only (load = false), each gets set up by
 -- its own module below or by the deferred block at the end
@@ -70,7 +72,6 @@ vim.pack.add({
     { src = 'https://github.com/L3MON4D3/LuaSnip', version = 'master' },
     'https://github.com/nvim-treesitter/nvim-treesitter',
     { src = 'https://github.com/nvim-treesitter/nvim-treesitter-textobjects', version = 'main' },
-    'https://github.com/ibhagwan/fzf-lua',
     { src = 'https://github.com/rose-pine/neovim', name = 'rose-pine' },
     { src = 'https://github.com/saghen/blink.cmp', version = vim.version.range('1.x') },
     'https://github.com/windwp/nvim-autopairs',
@@ -83,7 +84,6 @@ vim.pack.add({
     'https://github.com/junegunn/gv.vim',
     'https://github.com/nvim-mini/mini.splitjoin',
     'https://github.com/echasnovski/mini.surround',
-    { src = 'https://github.com/zk-org/zk-nvim', name = 'zk' },
 }, { load = false })
 
 -- needs to load first
@@ -94,7 +94,6 @@ local mason = require('plugins.mason')
 -- excluded from the eager auto-require loop below
 local later = {
     ['fff.lua'] = true,
-    ['fzf-lua.lua'] = true,
     ['mason.lua'] = true,
 }
 -- auto-discover and require every remaining lua/plugins/*.lua file
@@ -118,14 +117,13 @@ for _, config in ipairs(configs) do
 end
 
 -- defer the heavier/startup-sensitive setups until after VimEnter so they
--- don't block editor startup: fzf-lua, fff (native binary), and mason
+-- don't block editor startup: fff (native binary) and mason
 vim.api.nvim_create_autocmd('VimEnter', {
     group = vim.api.nvim_create_augroup('cg/deferred_plugin_setup', { clear = true }),
     once = true,
     callback = function()
         vim.schedule(function()
             local ok, err = pcall(function()
-                require('plugins.fzf-lua')
                 require('plugins.fff')
                 mason.setup()
             end)
