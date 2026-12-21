@@ -1,59 +1,82 @@
--- fuzzy search
-local actions = require('fzf-lua.actions')
+local loader = require('plugin_loader')
+local ui_select = vim.ui.select
 
-require('fzf-lua').setup({
-    ui_select = {},
-    fzf_colors = true,
-    fzf_opts = {
-        ['--no-scrollbar'] = false,
-        ['--cycle'] = true,
-        ['--ansi'] = true,
-        ['--height'] = '100%',
-        ['--highlight-line'] = true,
-    },
-    defaults = {
-        formatter = 'path.dirname_first', -- show greyed-out directory before filename
-    },
-    winopts = {
-        height = 0.90,
-        width = 0.80,
-        preview = {
-            layout = 'vertical',
-        },
-    },
-    keymap = {
-        builtin = {
-            ['<C-i>'] = 'toggle-preview',
-        },
-        fzf = {
-            -- couldn't make the Alt key work, likely due to this issue:
-            -- https://github.com/LazyVim/LazyVim/discussions/4029
-            -- https://www.reddit.com/r/neovim/comments/vfqseq/enable_special_keyboard_combinations_in_alacritty/
-            ['ctrl-i'] = 'toggle-preview',
-            ['ctrl-k'] = 'up',
-            ['ctrl-j'] = 'down',
-            ['ctrl-b'] = 'preview-page-up',
-            ['ctrl-f'] = 'preview-page-down',
-            ['ctrl-u'] = 'half-page-up', -- in list of search results
-            ['ctrl-d'] = 'half-page-down', -- in list of search results
-            ['ctrl-c'] = 'abort',
-        },
-    },
-    actions = {
-        files = {
-            true,
-            ['ctrl-g'] = { fn = actions.toggle_ignore, reuse = true, header = false },
-            -- default binding is <A-h>, which the Alt issue above makes unusable
-            ['ctrl-h'] = { fn = actions.toggle_hidden, reuse = true, header = false },
-        },
-    },
-})
+local function configure()
+    -- let the nested require resolve the real module instead of this one-shot hook
+    package.preload['fzf-lua'] = nil
+    package.loaded['fzf-lua'] = nil
+    local fzf = require('fzf-lua')
+    local actions = require('fzf-lua.actions')
 
--- loads fzf-lua faster
-local utils = require('fzf-lua.utils')
-local version = { utils.fzf_version() }
-utils.fzf_version = function()
-    return unpack(version)
+    -- keep deregister_ui_select() pointing at the original selector, not our wrapper
+    vim.ui.select = ui_select
+    fzf.setup({
+        ui_select = {},
+        fzf_colors = true,
+        fzf_opts = {
+            ['--no-scrollbar'] = false,
+            ['--cycle'] = true,
+            ['--ansi'] = true,
+            ['--height'] = '100%',
+            ['--highlight-line'] = true,
+        },
+        defaults = {
+            formatter = 'path.dirname_first', -- show greyed-out directory before filename
+        },
+        winopts = {
+            height = 0.90,
+            width = 0.80,
+            preview = {
+                layout = 'vertical',
+            },
+        },
+        keymap = {
+            builtin = {
+                ['<C-i>'] = 'toggle-preview',
+            },
+            fzf = {
+                -- couldn't make the Alt key work, likely due to this issue:
+                -- https://github.com/LazyVim/LazyVim/discussions/4029
+                -- https://www.reddit.com/r/neovim/comments/vfqseq/enable_special_keyboard_combinations_in_alacritty/
+                ['ctrl-i'] = 'toggle-preview',
+                ['ctrl-k'] = 'up',
+                ['ctrl-j'] = 'down',
+                ['ctrl-b'] = 'preview-page-up',
+                ['ctrl-f'] = 'preview-page-down',
+                ['ctrl-u'] = 'half-page-up', -- in list of search results
+                ['ctrl-d'] = 'half-page-down', -- in list of search results
+                ['ctrl-c'] = 'abort',
+            },
+        },
+        actions = {
+            files = {
+                true,
+                ['ctrl-g'] = { fn = actions.toggle_ignore, reuse = true, header = false },
+                -- default binding is <A-h>, which the Alt issue above makes unusable
+                ['ctrl-h'] = { fn = actions.toggle_hidden, reuse = true, header = false },
+            },
+        },
+    })
+
+    -- loads fzf-lua faster
+    local utils = require('fzf-lua.utils')
+    local version = { utils.fzf_version() }
+    utils.fzf_version = function()
+        return unpack(version)
+    end
+end
+
+-- other plugins can keep calling require('fzf-lua') without bypassing setup
+package.preload['fzf-lua'] = function()
+    loader.load('fzf-lua', configure)
+    return require('fzf-lua')
+end
+loader.on_command('fzf-lua', 'FzfLua', configure)
+
+-- setup replaces this wrapper with fzf-lua's selector on first use
+vim.ui.select = function(...)
+    require('fzf-lua')
+    return vim.ui.select(...)
 end
 
 vim.keymap.set('n', 'gd', function()
