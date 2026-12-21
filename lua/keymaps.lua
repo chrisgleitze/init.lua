@@ -57,8 +57,8 @@ map('n', 'vag', 'ggVG')
 map('n', 'dag', 'ggVGd')
 
 -- copy current file path/context to clipboard
-local function copy_path(abs, with_line, with_text)
-    local text = vim.fn.expand(abs and '%:p' or '%:.')
+local function copy_path(path, with_line, with_text)
+    local text = vim.fn.expand(path)
     if with_line then
         text = ('%s:%d'):format(text, vim.fn.line('.'))
     end
@@ -71,24 +71,31 @@ end
 
 -- relative and absolute path
 map('n', '<leader>yp', function()
-    copy_path(false)
+    copy_path('%:.')
 end)
 map('n', '<leader>yP', function()
-    copy_path(true)
+    copy_path('%:p')
+end)
+-- relative and absolute directory path
+map('n', '<leader>yd', function()
+    copy_path('%:p:.:h')
+end)
+map('n', '<leader>yD', function()
+    copy_path('%:p:h')
 end)
 -- incl. line number
 map('n', '<leader>yn', function()
-    copy_path(false, true)
+    copy_path('%:.', true)
 end)
 map('n', '<leader>yN', function()
-    copy_path(true, true)
+    copy_path('%:p', true)
 end)
 -- incl. line text
 map('n', '<leader>yl', function()
-    copy_path(false, true, true)
+    copy_path('%:.', true, true)
 end)
 map('n', '<leader>yL', function()
-    copy_path(true, true, true)
+    copy_path('%:p', true, true)
 end)
 
 -- write buffer in normal
