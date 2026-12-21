@@ -48,7 +48,7 @@ o.signcolumn = 'yes'
 o.splitbelow = true
 o.splitright = true
 o.termguicolors = true
-o.statusline = " %{get(b:,'gitsigns_head','')} %f%m%r%=%{&filetype} %l:%c "
+o.statusline = " %{get(b:,'gitsigns_head','')} %f%m%r%=%{&filetype} %l/%L "
 o.winborder = 'single'
 o.pumborder = 'single'
 
